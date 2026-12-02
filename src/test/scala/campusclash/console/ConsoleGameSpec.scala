@@ -150,6 +150,20 @@ class ConsoleGameSpec extends AnyWordSpec with Matchers:
       output should include("Game ended.")
     }
 
+    "preview the next action and clear the redo preview after a new action" in {
+      val output = runGame(Seq("1", "2", "u", "b", "0"))
+      val undoRoom = output.indexOf("u - Undo: Enter Room A101")
+      val redoRoom = output.indexOf("r - Redo: Enter Room A101")
+
+      output should include("u - Undo: No action available")
+      undoRoom should be >= 0
+      redoRoom should be > undoRoom
+      output.linesIterator.filter(_.startsWith("u - Undo:")).toList.last shouldBe
+        "u - Undo: Leave building"
+      output.linesIterator.filter(_.startsWith("r - Redo:")).toList.last shouldBe
+        "r - Redo: No action available"
+    }
+
     "not show an error message when undo is successful" in {
       val output = runGame(Seq("1", "u", "0"))
 

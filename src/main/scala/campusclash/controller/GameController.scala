@@ -31,22 +31,27 @@ final class GameController(
     observers = observers.filterNot(_ == observer)
 
   def enterBuilding(buildingId: String): Boolean =
-    execute(NavigationCommand.EnterBuilding(buildingId))
+    execute(GameCommand.EnterBuilding(buildingId))
 
   def enterRoom(roomId: String): Boolean =
-    execute(NavigationCommand.EnterRoom(roomId))
+    execute(GameCommand.EnterRoom(roomId))
 
   def leaveBuilding(): Unit =
-    execute(NavigationCommand.LeaveBuilding)
+    execute(GameCommand.LeaveBuilding)
 
-  def execute(command: NavigationCommand): Boolean =
+  def execute(command: GameCommand): Boolean =
     command.doStep(gameState, worldData) match
-      case Some(nextState) =>
-        undoManager.execute(command, gameState, nextState)
-        updateState(nextState)
+      case Some(result) =>
+        if result.state != gameState then
+          undoManager.execute(command, gameState, result)
+          updateState(result.state)
         true
       case None =>
         false
+
+  def nextUndo: Option[String] = undoManager.nextUndo
+
+  def nextRedo: Option[String] = undoManager.nextRedo
 
   def undo(): Boolean =
     undoManager.undo() match
@@ -67,19 +72,13 @@ final class GameController(
         false
 
   def completeQuest(questId: String): Unit =
-    executeStateChange(
-      GameLogic.completeQuest(gameState, questId)
-    )
+    execute(GameCommand.CompleteQuest(questId))
 
   def damagePlayer(amount: Int): Unit =
-    executeStateChange(
-      GameLogic.damagePlayer(gameState, amount)
-    )
+    execute(GameCommand.DamagePlayer(amount))
 
   def healPlayer(amount: Int): Unit =
-    executeStateChange(
-      GameLogic.healPlayer(gameState, amount)
-    )
+    execute(GameCommand.HealPlayer(amount))
 
   def isGameOver: Boolean =
     GameLogic.isGameOver(gameState)
@@ -87,12 +86,3 @@ final class GameController(
   private def updateState(newState: GameState): Unit =
     gameState = newState
     observers.foreach(_.onGameStateChanged(gameState))
-
-  private def executeStateChange(nextState: GameState): Unit =
-    if nextState != gameState then
-      undoManager.execute(
-        NavigationCommand.LeaveBuilding,
-        gameState,
-        nextState
-      )
-      updateState(nextState)

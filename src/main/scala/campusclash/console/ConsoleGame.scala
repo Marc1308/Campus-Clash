@@ -1,7 +1,7 @@
 package campusclash.console
 
-import campusclash.controller.{GameController, GameObserver, NavigationCommand}
-import campusclash.controller.NavigationCommand.{EnterBuilding, EnterRoom, LeaveBuilding}
+import campusclash.controller.{GameCommand, GameController, GameObserver}
+import campusclash.controller.GameCommand.{EnterBuilding, EnterRoom, LeaveBuilding}
 import campusclash.model.*
 
 import scala.annotation.tailrec
@@ -11,24 +11,24 @@ final class ConsoleGame(controller: GameController) extends GameObserver:
 
   private sealed trait ConsoleScreen:
     def render(): Unit
-    def navigationFor(input: String): Option[NavigationCommand]
+    def navigationFor(input: String): Option[GameCommand]
 
   private final class CommonActionsScreen(screen: ConsoleScreen) extends ConsoleScreen:
     override def render(): Unit =
       screen.render()
       println("s - Show status")
-      println("u - Undo")
-      println("r - Redo")
+      println(s"u - Undo: ${controller.nextUndo.getOrElse("No action available")}")
+      println(s"r - Redo: ${controller.nextRedo.getOrElse("No action available")}")
       println("0 - End game")
 
 
-    override def navigationFor(input: String): Option[NavigationCommand] =
+    override def navigationFor(input: String): Option[GameCommand] =
       screen.navigationFor(input)
 
   private object CampusScreen extends ConsoleScreen:
     override def render(): Unit = showCampus()
 
-    override def navigationFor(input: String): Option[NavigationCommand] =
+    override def navigationFor(input: String): Option[GameCommand] =
       selectByNumber(input, controller.buildings).map(building => EnterBuilding(building.id))
 
   private final class BuildingScreen(building: Building) extends ConsoleScreen:
@@ -37,7 +37,7 @@ final class ConsoleGame(controller: GameController) extends GameObserver:
       controller.currentRoom.foreach(showRoomInfo)
       showBuildingMenu(building)
 
-    override def navigationFor(input: String): Option[NavigationCommand] =
+    override def navigationFor(input: String): Option[GameCommand] =
       input match
         case "b" => Some(LeaveBuilding)
         case number => selectByNumber(number, building.rooms).map(room => EnterRoom(room.id))

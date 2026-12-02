@@ -97,12 +97,12 @@ class GameControllerSpec extends AnyWordSpec with Matchers:
       val controller = newController()
       val observer = new RecordingObserver()
       controller.addObserver(observer)
-      val visitClassroom = NavigationCommand.EnterRoom(classroom.id)
+      val visitClassroom = GameCommand.EnterRoom(classroom.id)
 
       controller.execute(visitClassroom) shouldBe false
       observer.states shouldBe Vector(controller.state)
 
-      controller.execute(NavigationCommand.EnterBuilding(building.id)) shouldBe true
+      controller.execute(GameCommand.EnterBuilding(building.id)) shouldBe true
       controller.execute(visitClassroom) shouldBe true
       observer.states.size shouldBe 3
       observer.states.last.currentRoomId shouldBe Some(classroom.id)
@@ -205,5 +205,46 @@ class GameControllerSpec extends AnyWordSpec with Matchers:
 
       controller.state shouldBe initialState
       observer.states.size shouldBe initialNotifications
+    }
+
+    "restore health and quest progress with their own history descriptions" in {
+      val controller = newController()
+      val initialState = controller.state
+
+      controller.completeQuest("quest1")
+      controller.nextUndo shouldBe Some("Complete quest quest1")
+      controller.damagePlayer(100)
+      controller.nextUndo shouldBe Some("Take damage (80 HP)")
+      controller.healPlayer(20)
+      controller.nextUndo shouldBe Some("Heal player (20 HP)")
+
+      controller.undo() shouldBe true
+      controller.state.player.health shouldBe 0
+      controller.nextRedo shouldBe Some("Heal player (20 HP)")
+      controller.undo() shouldBe true
+      controller.state.player.health shouldBe 80
+      controller.undo() shouldBe true
+      controller.state shouldBe initialState
+
+      controller.redo() shouldBe true
+      controller.state.completedQuestIds shouldBe Set("quest1")
+      controller.redo() shouldBe true
+      controller.state.player.health shouldBe 0
+      controller.redo() shouldBe true
+      controller.state.player.health shouldBe 20
+    }
+
+    "preserve redo when a navigation command fails or leaves the state unchanged" in {
+      val controller = newController()
+      controller.enterBuilding(building.id) shouldBe true
+      controller.enterRoom(classroom.id) shouldBe true
+      controller.undo() shouldBe true
+
+      controller.enterRoom("missing") shouldBe false
+      controller.enterRoom(entrance.id) shouldBe true
+      controller.nextUndo shouldBe Some("Enter Building")
+      controller.nextRedo shouldBe Some("Enter Classroom")
+      controller.redo() shouldBe true
+      controller.currentRoom shouldBe Some(classroom)
     }
   }

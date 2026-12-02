@@ -5,20 +5,20 @@ import campusclash.model.GameState
 final class UndoManager:
 
   private case class HistoryEntry(
-                                   command: NavigationCommand,
+                                   command: GameCommand,
                                    previousState: GameState,
-                                   nextState: GameState
+                                   result: GameCommand.Result
                                  )
 
   private var undoStack: List[HistoryEntry] = Nil
   private var redoStack: List[HistoryEntry] = Nil
 
-  def execute(
-               command: NavigationCommand,
+  private[controller] def execute(
+               command: GameCommand,
                currentState: GameState,
-               nextState: GameState
+               result: GameCommand.Result
              ): Unit =
-    val entry = HistoryEntry(command, currentState, nextState)
+    val entry = HistoryEntry(command, currentState, result)
 
     undoStack = entry :: undoStack
     redoStack = Nil
@@ -41,7 +41,13 @@ final class UndoManager:
       case head :: tail =>
         redoStack = tail
         undoStack = head :: undoStack
-        Some(head.command.redoStep(head.nextState))
+        Some(head.command.redoStep(head.result.state))
+
+  def nextUndo: Option[String] =
+    undoStack.headOption.map(_.result.description)
+
+  def nextRedo: Option[String] =
+    redoStack.headOption.map(_.result.description)
 
   def canUndo: Boolean =
     undoStack.nonEmpty
