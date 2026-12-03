@@ -43,12 +43,24 @@ final class ConsoleGame(controller: GameController) extends GameObserver:
         case number => selectByNumber(number, building.rooms).map(room => EnterRoom(room.id))
 
   def start(): Unit =
-    controller.addObserver(this)
-    try gameLoop()
-    finally controller.removeObserver(this)
+    start(event => event())
+
+  def start(dispatch: (() => Unit) => Unit): Unit =
+    dispatch(() => {
+      lastRenderedState = None
+      controller.addObserver(this)
+    })
+    try inputLoop(dispatch)
+    finally dispatch(() => controller.removeObserver(this))
+
+  private var lastRenderedState: Option[GameState] = None
 
   override def onGameStateChanged(state: GameState): Unit =
-    currentScreen.render()
+    val consoleState = state.copy(mapPosition = None)
+
+    if !lastRenderedState.contains(consoleState) then
+      currentScreen.render()
+      lastRenderedState = Some(consoleState)
 
   private def currentScreen: ConsoleScreen =
     val screen = controller.currentBuilding match
@@ -58,35 +70,28 @@ final class ConsoleGame(controller: GameController) extends GameObserver:
     new CommonActionsScreen(screen)
 
   @tailrec
-  private def gameLoop(): Unit =
-    val screen = currentScreen
-
+  def inputLoop(dispatch: (() => Unit) => Unit): Unit =
     Option(readLine("> ")) match
-      case None =>
+      case Some(input) if input != "0" =>
+        dispatch(() => handleInput(input))
+        inputLoop(dispatch)
+      case _ =>
         println("Game ended.")
 
-      case Some("0") =>
-        println("Game ended.")
-
-      case Some("s") =>
+  def handleInput(input: String): Unit =
+    input match
+      case "s" =>
         showStatus(controller.state.player)
-        screen.render()
-        gameLoop()
-
-      case Some("u") =>
+        currentScreen.render()
+      case "u" =>
         if !controller.undo() then
           println("Nothing to undo.")
-        gameLoop()
-
-      case Some("r") =>
+      case "r" =>
         if !controller.redo() then
           println("Nothing to redo.")
-        gameLoop()
-
-      case Some(input) =>
-        if !screen.navigationFor(input).exists(controller.execute) then
+      case selection =>
+        if !currentScreen.navigationFor(selection).exists(controller.execute) then
           println("Invalid input.")
-        gameLoop()
 
   private def selectByNumber[A](input: String, values: Seq[A]): Option[A] =
     input.toIntOption

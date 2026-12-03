@@ -1,7 +1,7 @@
 package campusclash.controller
 
 import campusclash.logic.GameLogic
-import campusclash.model.{GameState, WorldData}
+import campusclash.model.{GameState, MapPosition, WorldData}
 
 sealed trait GameCommand:
   import GameCommand.Result
@@ -27,6 +27,33 @@ object GameCommand:
         building <- GameLogic.currentBuilding(state, world)
         room <- GameLogic.findRoom(building, roomId)
       yield Result(GameLogic.enterRoom(state, room), s"Enter ${room.name}")
+
+  case class EnterMapRoom(
+                           buildingId: String,
+                           roomId: String,
+                           destination: MapPosition
+                         ) extends GameCommand:
+    private[controller] override def doStep(
+                                             state: GameState,
+                                             world: WorldData
+                                           ): Option[Result] =
+      for
+        building <- GameLogic.findBuilding(world, buildingId)
+        room <- GameLogic.findRoom(building, roomId)
+      yield
+        val nextState = GameLogic.enterRoom(state, room).copy(
+          currentBuildingId = Some(building.id),
+          mapPosition = Some(destination)
+        )
+        Result(nextState, s"Go to ${room.name}")
+
+  case class ReturnToSpawn(spawn: MapPosition) extends GameCommand:
+    private[controller] override def doStep(
+                                             state: GameState,
+                                             world: WorldData
+                                           ): Option[Result] =
+      val nextState = GameLogic.leaveBuilding(state).copy(mapPosition = Some(spawn))
+      Some(Result(nextState, "Return to spawn"))
 
   case object LeaveBuilding extends GameCommand:
     private[controller] override def doStep(state: GameState, world: WorldData): Option[Result] =

@@ -8,7 +8,8 @@ lazy val root = (project in file("."))
 
     libraryDependencies ++= Seq(
       "org.scalatest" %% "scalatest" % "3.2.19" % Test,
-      "com.lihaoyi" %% "upickle" % "4.4.3"
+      "com.lihaoyi" %% "upickle" % "4.4.3",
+      "org.scala-lang.modules" %% "scala-swing" % "3.0.0"
     ),
 
     coverageExcludedPackages := "campusclash\\.Main"

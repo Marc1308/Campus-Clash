@@ -2,10 +2,12 @@ package campusclash.controller
 
 import campusclash.logic.GameLogic
 import campusclash.model.*
+import campusclash.data.MapData
 
 final class GameController(
                             initialState: GameState,
-                            worldData: WorldData
+                            worldData: WorldData,
+                            mapData: Option[MapData] = None
                           ):
 
   private var gameState = initialState
@@ -38,6 +40,25 @@ final class GameController(
 
   def leaveBuilding(): Unit =
     execute(GameCommand.LeaveBuilding)
+
+  def moveTo(position: MapPosition): Unit =
+    val blockedByWall = mapData.exists(map => map.walls.exists(_.contains(position)))
+    val nextPosition = Some(position)
+
+    if !blockedByWall && gameState.mapPosition != nextPosition then
+      val transition = for
+        map <- mapData
+        door <- map.doors.find(_.contains(position))
+      yield GameCommand.EnterMapRoom(map.buildingId, door.targetRoomId, door.destination)
+
+      transition match
+        case Some(command) => execute(command)
+        case None => updateState(gameState.copy(mapPosition = nextPosition))
+
+  def resetToSpawn(): Unit =
+    mapData.foreach { map =>
+      execute(GameCommand.ReturnToSpawn(map.spawn))
+    }
 
   def execute(command: GameCommand): Boolean =
     command.doStep(gameState, worldData) match
