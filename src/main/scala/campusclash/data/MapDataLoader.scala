@@ -6,7 +6,7 @@ import upickle.default.{ReadWriter, macroRW, read}
 import scala.io.Source
 import scala.util.{Try, Using}
 
-object MapDataLoader:
+object MapDataLoader extends MapDataPort:
   given ReadWriter[MapPosition] = macroRW
   given ReadWriter[MapWall] = macroRW
   given ReadWriter[MapDoor] = macroRW

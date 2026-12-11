@@ -2,7 +2,7 @@ package campusclash
 
 import campusclash.console.ConsoleGame
 import campusclash.controller.GameController
-import campusclash.data.{MapDataLoader, WorldDataLoader}
+import campusclash.data.{GameDataProvider, MapDataLoader, MapDataPort, WorldDataLoader, WorldDataPort}
 import campusclash.gui.GuiGame
 import campusclash.model.{GameState, Player}
 
@@ -13,10 +13,15 @@ object Main:
 
   def main(args: Array[String]): Unit =
 
-    val gameData = for
-      worldData <- WorldDataLoader.load()
-      mapData <- MapDataLoader.load()
-    yield (worldData, mapData)
+    val worldDataPort: WorldDataPort = WorldDataLoader
+    val mapDataPort: MapDataPort = MapDataLoader
+
+    val dataProvider = new GameDataProvider(
+      worldDataPort,
+      mapDataPort
+    )
+
+    val gameData = dataProvider.load()
 
     gameData match
       case Success((worldData, mapData)) =>
@@ -47,7 +52,7 @@ object Main:
         finally
           Swing.onEDTWait {
             controller.removeObserver(gui)
-            gui.window.dispose()
+            gui.closeWindow()
           }
 
       case Failure(error) =>

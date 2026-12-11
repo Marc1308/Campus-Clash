@@ -7,7 +7,7 @@ import upickle.default.read
 import scala.io.Source
 import scala.util.{Try, Failure, Using}
 
-object WorldDataLoader:
+object WorldDataLoader extends WorldDataPort:
 
   def load(): Try[WorldData] =
     loadResource("/data/buildings.json")

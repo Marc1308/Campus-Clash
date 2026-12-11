@@ -1,18 +1,21 @@
 package campusclash.gui
 
-import campusclash.controller.{GameController, GameObserver}
+import campusclash.controller.{GamePort, GameObserver}
 import campusclash.data.MapData
 import campusclash.model.GameState
 
 class GuiGame(mapData: MapData) extends GameObserver:
-  val viewport = MapViewport(tileSize = 16, columns = 24, rows = 16)
-  val mapPanel = new MapPanel(viewport, mapData.background, mapData.spawn)
-  val window = new GameWindow(mapPanel)
+  private val viewport = MapViewport(tileSize = 16, columns = 24, rows = 16)
+
+  private val mapPanel =
+    new MapPanel(viewport, mapData.background, mapData.spawn)
+
+  private val window = new GameWindow(mapPanel)
   
   override def onGameStateChanged(state: GameState): Unit =
     window.showState(state)
 
-  def start(controller: GameController): Unit =
+  def start(controller: GamePort): Unit =
     window.setLeaveBuildingAction(() => controller.leaveBuilding())
     window.setResetAction(() => controller.resetToSpawn())
 
@@ -29,3 +32,8 @@ class GuiGame(mapData: MapData) extends GameObserver:
     
     controller.addObserver(this)
     window.showWindow()
+  def showWindow(): Unit =
+    window.showWindow()
+
+  def closeWindow(): Unit =
+    window.dispose()

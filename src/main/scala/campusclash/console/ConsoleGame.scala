@@ -1,13 +1,13 @@
 package campusclash.console
 
-import campusclash.controller.{GameCommand, GameController, GameObserver}
+import campusclash.controller.{GameCommand, GamePort, GameObserver}
 import campusclash.controller.GameCommand.{EnterBuilding, EnterRoom, LeaveBuilding}
 import campusclash.model.*
 
 import scala.annotation.tailrec
 import scala.io.StdIn.readLine
 
-final class ConsoleGame(controller: GameController) extends GameObserver:
+final class ConsoleGame(controller: GamePort) extends GameObserver:
 
   private sealed trait ConsoleScreen:
     def render(): Unit

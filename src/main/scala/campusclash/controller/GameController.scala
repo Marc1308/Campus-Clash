@@ -8,7 +8,7 @@ final class GameController(
                             initialState: GameState,
                             worldData: WorldData,
                             mapData: Option[MapData] = None
-                          ):
+                          ) extends GamePort:
 
   private var gameState = initialState
   private val undoManager = new UndoManager

@@ -10,7 +10,7 @@ object GuiPreview:
       case Success(mapData) =>
         Swing.onEDT {
           val gui = new GuiGame(mapData)
-          gui.window.showWindow()
+          gui.showWindow()
         }
       case Failure(error) =>
         println(s"Could not load map data: ${error.getMessage}")
