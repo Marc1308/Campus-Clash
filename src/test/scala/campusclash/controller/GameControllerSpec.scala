@@ -1,5 +1,6 @@
 package campusclash.controller
 
+import campusclash.controller.impl.GameController
 import campusclash.model.*
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec

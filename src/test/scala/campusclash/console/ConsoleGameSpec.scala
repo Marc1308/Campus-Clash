@@ -1,7 +1,7 @@
 package campusclash.console
 
-import campusclash.controller.GameController
-import campusclash.data.WorldDataLoader
+import campusclash.controller.impl.GameController
+import campusclash.data.impl.WorldDataLoader
 import campusclash.model.{GameState, Player}
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec

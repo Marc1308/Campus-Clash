@@ -1,6 +1,6 @@
 package campusclash.gui
 
-import campusclash.data.MapDataLoader
+import campusclash.data.impl.MapDataLoader
 import scala.swing.Swing
 import scala.util.{Failure, Success}
 

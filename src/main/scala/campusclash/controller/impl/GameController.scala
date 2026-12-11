@@ -1,8 +1,9 @@
-package campusclash.controller
+package campusclash.controller.impl
 
+import campusclash.controller.{GameCommand, GameObserver, GamePort}
+import campusclash.data.MapData
 import campusclash.logic.GameLogic
 import campusclash.model.*
-import campusclash.data.MapData
 
 final class GameController(
                             initialState: GameState,

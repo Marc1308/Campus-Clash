@@ -1,5 +1,6 @@
 package campusclash.controller
 
+import campusclash.controller.impl.UndoManager
 import campusclash.model.{GameState, Player}
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec

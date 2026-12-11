@@ -1,5 +1,6 @@
-package campusclash.data
+package campusclash.data.impl
 
+import campusclash.data.{MapData, MapDataPort, MapDoor, MapWall}
 import campusclash.model.MapPosition
 import upickle.default.{ReadWriter, macroRW, read}
 

@@ -1,7 +1,8 @@
 package campusclash.data
 
+import campusclash.data.impl.WorldDataJson.given
+import campusclash.data.impl.WorldDataLoader
 import campusclash.model.QuestCondition
-import campusclash.data.WorldDataJson.given
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec
 import upickle.default.{read, write}

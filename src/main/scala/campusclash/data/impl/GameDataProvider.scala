@@ -1,6 +1,7 @@
-package campusclash.data
+package campusclash.data.impl
 
-import campusclash.model.{WorldData}
+import campusclash.data.{MapData, MapDataPort, WorldDataPort}
+import campusclash.model.WorldData
 import scala.util.Try
 
 final class GameDataProvider(

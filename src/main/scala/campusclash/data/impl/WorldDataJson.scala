@@ -1,4 +1,4 @@
-package campusclash.data
+package campusclash.data.impl
 
 import campusclash.model.*
 import upickle.default.{ReadWriter, macroRW, readwriter}

@@ -1,5 +1,6 @@
 package campusclash.data
 
+import campusclash.data.impl.GameDataProvider
 import campusclash.model.{WorldData, MapPosition}
 import org.scalamock.scalatest.MockFactory
 import org.scalatest.matchers.should.Matchers

@@ -1,5 +1,6 @@
 package campusclash.data
 
+import campusclash.data.impl.QuestConditionFactory
 import campusclash.model.QuestCondition
 import org.scalatest.matchers.should.Matchers
 import org.scalatest.wordspec.AnyWordSpec

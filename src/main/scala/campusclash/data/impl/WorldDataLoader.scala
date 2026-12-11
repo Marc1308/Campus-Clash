@@ -1,7 +1,8 @@
-package campusclash.data
+package campusclash.data.impl
 
+import campusclash.data.WorldDataPort
+import campusclash.data.impl.WorldDataJson.given
 import campusclash.model.WorldData
-import campusclash.data.WorldDataJson.given
 import upickle.default.read
 
 import scala.io.Source

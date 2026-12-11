@@ -1,5 +1,6 @@
-package campusclash.controller
+package campusclash.controller.impl
 
+import campusclash.controller.GameCommand
 import campusclash.model.GameState
 
 final class UndoManager:

@@ -1,8 +1,9 @@
 package campusclash
 
 import campusclash.console.ConsoleGame
-import campusclash.controller.GameController
-import campusclash.data.{GameDataProvider, MapDataLoader, MapDataPort, WorldDataLoader, WorldDataPort}
+import campusclash.controller.impl.GameController
+import campusclash.data.{MapDataPort, WorldDataPort}
+import campusclash.data.impl.{GameDataProvider, MapDataLoader, WorldDataLoader}
 import campusclash.gui.GuiGame
 import campusclash.model.{GameState, Player}
 
