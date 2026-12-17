@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<worldData>
+    <buildings>
+        <building id="buildingA">
+            <name>A Building</name>
+            <description>You enter the A Building.</description>
+            <entryRoomId>aEntrance</entryRoomId>
+
+            <rooms>
+                <room id="aEntrance">
+                    <name>Entrance Hall</name>
+                    <description>You are in the entrance Hall of the A Building.</description>
+                    <quests/>
+                </room>
+
+                <room id="a101">
+                    <name>Room A101</name>
+                    <description>An ordinary lecture room.</description>
+
+                    <quests>
+                        <quest id="a101Quest1">
+                            <title>Federal States</title>
+                            <description>Reach Room A101.</description>
+                            <condition type="enterRoom" roomId="a101"/>
+                        </quest>
+
+                        <quest id="a101Quest2">
+                            <title>Experienced Student</title>
+                            <description>Reach player level 2.</description>
+                            <condition type="playerLevelAtLeast" level="2"/>
+                        </quest>
+                    </quests>
+                </room>
+            </rooms>
+        </building>
+
+        <building id="library">
+            <name>Library</name>
+            <description>You enter the library.</description>
+            <entryRoomId>libraryEntrance</entryRoomId>
+
+            <rooms>
+                <room id="libraryEntrance">
+                    <name>Entrance Hall</name>
+                    <description>It is quiet and books are everywhere.</description>
+                    <quests/>
+                </room>
+
+                <room id="studyRoom">
+                    <name>Study Room</name>
+                    <description>You can study here in peace.</description>
+
+                    <quests>
+                        <quest id="libraryQuest1">
+                            <title>Study Time</title>
+                            <description>Reach the study room.</description>
+                            <condition type="enterRoom" roomId="studyRoom"/>
+                        </quest>
+                    </quests>
+                </room>
+            </rooms>
+        </building>
+    </buildings>
+</worldData>

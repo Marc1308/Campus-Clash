@@ -3,7 +3,12 @@ package campusclash
 import campusclash.console.ConsoleGame
 import campusclash.controller.impl.GameController
 import campusclash.data.{MapDataPort, WorldDataPort}
-import campusclash.data.impl.{GameDataProvider, MapDataLoader, WorldDataLoader}
+import campusclash.data.impl.{
+  GameDataProvider,
+  MapDataLoader,
+  WorldDataLoader,
+  WorldDataXmlLoader
+}
 import campusclash.gui.GuiGame
 import campusclash.model.{GameState, Player}
 
@@ -14,7 +19,11 @@ object Main:
 
   def main(args: Array[String]): Unit =
 
-    val worldDataPort: WorldDataPort = WorldDataLoader
+    // Auswahl der Datenquelle:
+    // WorldDataLoader = JSON
+    // WorldDataXmlLoader = XML
+    val worldDataPort: WorldDataPort = WorldDataXmlLoader
+
     val mapDataPort: MapDataPort = MapDataLoader
 
     val dataProvider = new GameDataProvider(
@@ -39,7 +48,12 @@ object Main:
           mapPosition = Some(mapData.spawn)
         )
 
-        val controller = new GameController(initialState, worldData, Some(mapData))
+        val controller = new GameController(
+          initialState,
+          worldData,
+          Some(mapData)
+        )
+
         val consoleView = new ConsoleGame(controller)
 
         lazy val gui = new GuiGame(mapData)

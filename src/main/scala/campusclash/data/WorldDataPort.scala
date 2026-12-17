@@ -7,4 +7,4 @@ trait WorldDataPort:
 
   def load(): Try[WorldData]
 
-  def parse(json: String): Try[WorldData]
+  def parse(data: String): Try[WorldData]
